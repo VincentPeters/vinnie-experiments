@@ -1,0 +1,36 @@
+---
+// src/components/Chat.astro
+// A transcript excerpt between two AI speakers, rendered as a chat.
+// Usage in MDX:
+//   <Chat run="C4-deepseek-09" model="deepseek-v4.1-flash" href="https://…">
+//     <Turn who="B" n={27}>We've reached the carrot singularity. 🥕</Turn>
+//     <Turn who="A" n={28}>🥕</Turn>
+//   </Chat>
+// Children are <Turn> elements; caption is built from run/model.
+interface Props {
+  run: string;
+  model?: string;
+  href?: string;
+}
+const { run, model, href } = Astro.props;
+---
+
+<figure class="chat">
+  <ol class="chat-turns">
+    <slot />
+  </ol>
+  <figcaption>
+    {href ? <a href={href}>{run}</a> : run}{model && <>, {model}{!model.includes("×") && " talking to itself"}</>}.
+  </figcaption>
+</figure>
+
+<style>
+  .chat-turns {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+</style>

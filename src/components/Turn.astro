@@ -1,0 +1,103 @@
+---
+// src/components/Turn.astro
+// One turn inside <Chat>. A sits left on paper, B sits right on marker tint.
+interface Props {
+  who: "A" | "B";
+  n?: number;
+}
+const { who, n } = Astro.props;
+const html = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
+const text = (html ?? "").replace(/<[^>]+>/g, "").trim();
+// Emoji-only turns ("🥕") read as a sticker, not a message: drop the bubble, scale up.
+const emojiOnly = /^[\p{Extended_Pictographic}\u200d\ufe0f\s]+$/u.test(text);
+// An empty turn (the model produced no visible text) gets a dashed outline.
+const empty = text === "";
+---
+
+<li class:list={["turn", `turn-${who.toLowerCase()}`, { "turn-emoji": emojiOnly && !empty, "turn-empty": empty }]}>
+  <span class="turn-meta">
+    <span class="turn-who">{who}</span>{n !== undefined && <span class="turn-n">t{n}</span>}
+  </span>
+  <div class="turn-bubble">{empty ? "empty turn" : <slot />}</div>
+</li>
+
+<style>
+  .turn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: min(88%, 60ch);
+  }
+  .turn-b {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+
+  .turn-meta {
+    display: flex;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-block-end: var(--s-1);
+    padding-inline: var(--s-1);
+  }
+  .turn-who {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .turn-n {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .turn-bubble {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--ink);
+    padding: var(--s-2) var(--s-3);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  .turn-a .turn-bubble {
+    background: var(--paper);
+    border: var(--hairline);
+    border-end-start-radius: 0;
+  }
+  .turn-b .turn-bubble {
+    background: var(--marker-soft);
+    border: 1px solid transparent;
+    border-end-end-radius: 0;
+  }
+
+  /* Markdown inside a turn: keep paragraphs tight, no prose margins. */
+  .turn-bubble :global(p) {
+    margin: 0;
+  }
+  .turn-bubble :global(p + p),
+  .turn-bubble :global(* + pre) {
+    margin-block-start: var(--s-2);
+  }
+  /* Code inside a turn: drop the page-level block margins so the bubble hugs it. */
+  .turn-bubble :global(pre) {
+    margin: 0;
+  }
+
+  .turn-empty .turn-bubble {
+    background: none;
+    border: 1px dashed var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .turn-emoji .turn-bubble {
+    background: none;
+    border-color: transparent;
+    padding-block: 0;
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+</style>
