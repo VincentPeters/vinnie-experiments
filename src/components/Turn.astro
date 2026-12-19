@@ -6,19 +6,20 @@ interface Props {
   n?: number;
 }
 const { who, n } = Astro.props;
-const html = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
-const text = (html ?? "").replace(/<[^>]+>/g, "").trim();
+// Render the slot once; the same HTML drives the checks and the output.
+const html = ((Astro.slots.has("default") && (await Astro.slots.render("default"))) || "").trim();
+// An empty turn (the model produced no output) is a <Turn> with no children.
+// Checking markup, not text, keeps image- or rule-only turns from counting as empty.
+const empty = html === "";
 // Emoji-only turns ("🥕") read as a sticker, not a message: drop the bubble, scale up.
-const emojiOnly = /^[\p{Extended_Pictographic}\u200d\ufe0f\s]+$/u.test(text);
-// An empty turn (the model produced no visible text) gets a dashed outline.
-const empty = text === "";
+const emojiOnly = !empty && /^[\p{Extended_Pictographic}\u200d\ufe0f\s]+$/u.test(html.replace(/<[^>]+>/g, ""));
 ---
 
-<li class:list={["turn", `turn-${who.toLowerCase()}`, { "turn-emoji": emojiOnly && !empty, "turn-empty": empty }]}>
+<li class:list={["turn", `turn-${who.toLowerCase()}`, { "turn-emoji": emojiOnly, "turn-empty": empty }]}>
   <span class="turn-meta">
     <span class="turn-who">{who}</span>{n !== undefined && <span class="turn-n">t{n}</span>}
   </span>
-  <div class="turn-bubble">{empty ? "empty turn" : <slot />}</div>
+  {empty ? <div class="turn-bubble">empty turn</div> : <div class="turn-bubble" set:html={html} />}
 </li>
 
 <style>
