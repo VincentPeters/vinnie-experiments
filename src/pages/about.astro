@@ -4,17 +4,17 @@ import Layout from "../components/Layout.astro";
 import { SITE } from "../lib/site";
 import { BUCKETS, BUCKET_LABELS } from "../content.config";
 
-// Per-bucket scope description. The label (e.g. "writing and reading")
-// is shared with the post-page apparatus via BUCKET_LABELS; this map
-// adds the longer scope sentence that only the about-page glossary needs.
+// Per-bucket scope description. The label (e.g. "agents") is shared with
+// the post-page apparatus via BUCKET_LABELS; this map adds the longer
+// scope sentence that only the about-page glossary needs.
 const BUCKET_SCOPE: Record<(typeof BUCKETS)[number], string> = {
-  A: "Mobility, inland shipping, e-bike, edge IoT, circular, cultural-public data",
-  B: "Existing artefacts (Switch-to-EU, Commensradio, Gaming API, etc.) treated as research field",
-  C: "On messy real-world data",
-  D: "A/B tests, hypothesis tests, effect sizes, intervals",
-  E: "Paper summaries, proposal drafts, re-framings of older work",
-  F: "Absurd, installation, off-beat",
-  meta: "About this site, stack notes, weeknotes",
+  A: "Running, training and poking at models, local or hosted",
+  B: "Tools, workflows and anything that acts on its own",
+  C: "Breaking things and fixing them: attacks, defences, hardening",
+  D: "Datasets, evals and checking whether it actually works",
+  E: "Papers, notes, and second looks at older ideas",
+  F: "Weird, playful, or just off-topic",
+  meta: "About this site, how it's built, weeknotes",
 };
 ---
 
@@ -25,24 +25,24 @@ const BUCKET_SCOPE: Record<(typeof BUCKETS)[number], string> = {
     </p>
     <h1 class="post-title">about</h1>
     <p class="post-dek">
-      A public lab notebook by <a href={SITE.portfolio}>{SITE.author}</a>, a
-      developer and educator based in Antwerp. Hands-on, demo-driven write-ups
-      on data science, AI, IoT, web platforms, and the occasional cultural
-      side-project.
+      Hi, I'm <a href={SITE.portfolio}>{SITE.author}</a>, a developer and
+      teacher in Antwerp. This is where I write up whatever I'm building or
+      breaking, mostly AI, agents and security.
     </p>
 
     <h2 id="format">Format</h2>
     <p>
-      Posts use one of four formats: <em>build-along</em>, <em>post-mortem</em>,
-      <em>paper summary</em>, or <em>weeknote</em>. Each project post follows
-      an explicit method section. Question, data, procedure, metric, result,
-      limits. Set apart from the body by hairline rules and mono labels.
+      Most posts are a <em>build-along</em> (I make something, you follow),
+      a <em>post-mortem</em> (what went wrong), a <em>paper summary</em>, or
+      a <em>weeknote</em>. Project posts have a short method box up top: the
+      question, the data, what I did, how I measured it, what came out, and
+      where it falls short.
     </p>
 
     <h2 id="buckets">Buckets</h2>
     <p>
-      The single-letter code in the listing tags each post by category. There
-      is no hierarchy among the buckets; the letters are an index, not a rank.
+      The letter next to each post is a rough topic tag. No ranking, just a
+      way to find related stuff.
     </p>
     <table>
       <tbody>
@@ -61,21 +61,19 @@ const BUCKET_SCOPE: Record<(typeof BUCKETS)[number], string> = {
 
     <h2 id="colophon">Colophon</h2>
     <p>
-      Built with <a href="https://astro.build">Astro</a> on Cloudflare Pages.
-      Source on <a href={SITE.github}>GitHub</a>. Code MIT, prose CC-BY-SA.
-      Cookieless analytics via Cloudflare Web Analytics. Interactive Python
-      demos run client-side in <a href="https://pyodide.org">Pyodide</a>;
-      nothing is sent to a server.
+      Built with <a href="https://astro.build">Astro</a>, hosted on Cloudflare
+      Pages, source on <a href={SITE.repo}>GitHub</a>. Code is MIT, writing
+      is CC-BY-SA. Analytics are cookieless. The Python demos run in your
+      browser through <a href="https://pyodide.org">Pyodide</a>, so nothing
+      gets sent to a server.
     </p>
     <p>
-      Type set in <em>Source Serif 4</em> (body, Adobe, OFL),
-      <em>Switzer</em> (display and UI, Indian Type Foundry, Fontshare), and
-      <em>JetBrains Mono</em> (apparatus and code). Three families, three jobs.
-      Color in OKLCH throughout. No box-shadows, by doctrine.
+      Fonts: <em>Source Serif 4</em> for reading, <em>Switzer</em> for
+      headings, <em>JetBrains Mono</em> for code.
     </p>
     <p>
-      <a href="/rss.xml">Subscribe by RSS</a>. Or check back when you remember
-      to. The cadence is biweekly when it is on, monthly when it is not.
+      New posts show up every couple of weeks, sometimes slower.
+      <a href="/rss.xml">RSS</a> is the easiest way to keep up.
     </p>
   </article>
 </Layout>

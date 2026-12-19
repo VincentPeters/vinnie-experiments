@@ -2,12 +2,13 @@
 export const SITE = {
   title: "vinnie-experiments",
   subtitle:
-    "a public lab notebook: question, data, procedure, metric, result, limits.",
+    "a public lab notebook on AI, agents and security: what I tried, what broke, what held.",
   description:
-    "Hands-on, demo-driven write-ups about data science, AI, IoT, web platforms, and the occasional cultural side-project.",
+    "Hands-on, demo-driven write-ups about AI, autonomous agents, and cybersecurity: building them, breaking them, and measuring what holds.",
   author: "Vincent Peters",
   url: "https://blog.vinnie.studio",
-  github: "https://github.com/VincentPeters/vinnie-experiments",
+  github: "https://github.com/VincentPeters",
+  repo: "https://github.com/VincentPeters/vinnie-experiments",
   portfolio: "https://vinnie.studio",
   locale: "en",
   buildDate: new Date().toISOString().slice(0, 10),

@@ -6,12 +6,12 @@ const BUCKETS = ["A", "B", "C", "D", "E", "F", "meta"] as const;
 // Display name for each bucket letter. Single source of truth; both
 // the apparatus on post pages and the about-page bucket key consume this.
 const BUCKET_LABELS: Record<(typeof BUCKETS)[number], string> = {
-  A: "niche",
-  B: "reuse",
-  C: "classical ML",
-  D: "methodology and statistics",
-  E: "writing and reading",
-  F: "cultural",
+  A: "AI and models",
+  B: "agents",
+  C: "security",
+  D: "data and measurement",
+  E: "reading and writing",
+  F: "side quests",
   meta: "meta",
 };
 
