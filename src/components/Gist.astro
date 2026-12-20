@@ -1,0 +1,80 @@
+---
+// Renders a GitHub gist at build time with the site's own code styling,
+// one collapsible block per file. No third-party script on the page.
+import { Code } from "astro:components";
+import {
+  codeBlockMetaTransformer,
+  shikiSyntaxLight,
+  shikiSyntaxDark,
+} from "../lib/shiki.mjs";
+
+interface Props {
+  id: string;
+  open?: string; // filename to show expanded
+}
+const { id, open } = Astro.props;
+
+const res = await fetch(`https://api.github.com/gists/${id}`, {
+  headers: { Accept: "application/vnd.github+json" },
+});
+if (!res.ok) throw new Error(`Gist ${id}: HTTP ${res.status}`);
+const gist = await res.json();
+
+const LANGS: Record<string, string> = { yml: "yaml", yaml: "yaml", md: "markdown" };
+const files = Object.values(gist.files as Record<string, { filename: string; content: string }>)
+  .filter((f) => f.filename !== "README.md");
+---
+
+<div class="gist">
+  {files.map((f) => (
+    <details open={f.filename === open}>
+      <summary>
+        <span class="gist-name">{f.filename}</span>
+        <span class="gist-lines">{f.content.trimEnd().split("\n").length} lines</span>
+      </summary>
+      <Code
+        code={f.content.trimEnd()}
+        lang={LANGS[f.filename.split(".").pop() ?? ""] ?? "text"}
+        themes={{ light: shikiSyntaxLight, dark: shikiSyntaxDark }}
+        defaultColor={false}
+        wrap
+        transformers={[codeBlockMetaTransformer]}
+      />
+    </details>
+  ))}
+  <p class="gist-src"><a href={gist.html_url}>All files on GitHub Gist</a></p>
+</div>
+
+<style>
+  .gist {
+    margin-block: var(--s-5, 2rem);
+    border-block-start: var(--hairline);
+  }
+  details {
+    border-block-end: var(--hairline);
+  }
+  summary {
+    padding: 0.7rem 0;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--ink);
+  }
+  summary::marker {
+    color: var(--ink-faint);
+  }
+  .gist-lines {
+    float: right;
+    color: var(--ink-muted);
+  }
+  details :global(pre) {
+    margin-block: 0 1rem;
+    max-height: 32rem;
+    overflow: auto;
+  }
+  .gist-src {
+    margin-block-start: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+</style>

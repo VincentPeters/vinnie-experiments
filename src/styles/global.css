@@ -1373,3 +1373,97 @@ figure figcaption::before {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ---------- post table of contents ----------
+   Narrow screens: a collapsed "On this page" list between the post header
+   and body, hairlines above and below. Wide screens (room for a 14rem
+   column next to the full apparatus width): a sticky sidebar right of the
+   post, docked under the sticky site header, always open. The section in
+   view gets aria-current (script in [...slug].astro), shown with the
+   site's link-hover language: ink colour, solid signal underline. */
+:root {
+  --sticky-top: calc(var(--site-header-brand-h, 0px) + var(--site-header-nav-h, 0px));
+}
+.post-body h2 {
+  scroll-margin-top: calc(var(--sticky-top) + var(--s-4));
+}
+.post-toc {
+  margin-block: 0 var(--s-5);
+  border-block: var(--hairline);
+  max-width: var(--measure-prose);
+}
+.post-toc-title {
+  padding: var(--s-2) 0;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.post-toc-title::marker {
+  color: var(--ink-muted);
+}
+.post-toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--s-3);
+}
+.post-toc li {
+  margin: 0;
+  padding: 0.65rem 0;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.post-toc a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.post-toc a:hover,
+.post-toc a:focus-visible {
+  color: var(--signal-deep);
+  text-decoration: underline solid 2px;
+}
+.post-toc a[aria-current="true"] {
+  color: var(--ink);
+  text-decoration: underline solid 2px var(--signal);
+}
+@media (min-width: 1300px) {
+  .shell:has(> article.has-toc) {
+    max-width: calc(var(--container) + 17rem);
+  }
+  .shell > article.has-toc {
+    max-width: calc(var(--measure) + 17rem);
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) 14rem;
+    column-gap: 3rem;
+  }
+  article.has-toc > * {
+    grid-column: 1;
+  }
+  article.has-toc > .post-toc {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--sticky-top) + var(--s-4));
+    max-height: calc(100vh - var(--sticky-top) - 2 * var(--s-4));
+    overflow-y: auto;
+    margin: 0;
+    border: 0;
+  }
+  .post-toc li {
+    padding: 0.3rem 0;
+  }
+  .post-toc-title {
+    cursor: default;
+    pointer-events: none;
+    list-style: none;
+    padding-block-start: 0;
+  }
+  .post-toc-title::-webkit-details-marker {
+    display: none;
+  }
+}

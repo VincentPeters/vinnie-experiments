@@ -34,7 +34,10 @@ type Props = {
   postNumber: string;
 };
 const { post, postNumber } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+// Sidebar table of contents: h2s only, and only when there are enough to navigate.
+const toc = headings.filter((h) => h.depth === 2);
+const hasToc = toc.length >= 3;
 
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -45,7 +48,7 @@ const bucketLabel = BUCKET_LABELS[post.data.bucket];
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
-  <article>
+  <article class:list={[hasToc && "has-toc"]}>
     <header class="post-header">
       <p class="post-apparatus">
         <span class="post-id">{postNumber}</span>
@@ -93,6 +96,22 @@ const bucketLabel = BUCKET_LABELS[post.data.bucket];
         )
       }
     </header>
+    {
+      hasToc && (
+        <nav class="post-toc" aria-label="On this page">
+          <details>
+            <summary class="post-toc-title">On this page</summary>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </nav>
+      )
+    }
     <div class="post-body">
       <Content />
     </div>
@@ -106,3 +125,39 @@ const bucketLabel = BUCKET_LABELS[post.data.bucket];
     </p>
   </article>
 </Layout>
+
+<script>
+  // Mark the sidebar link of the section being read.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>(".post-toc a")].map((a) => [
+      decodeURIComponent(a.hash.slice(1)),
+      a,
+    ]),
+  );
+  // Wide screens: the sidebar is always open. Narrow: a collapsed list.
+  const tocDetails = document.querySelector<HTMLDetailsElement>(".post-toc details");
+  const wide = matchMedia("(min-width: 1300px)");
+  const syncToc = () => tocDetails && (tocDetails.open = wide.matches);
+  syncToc();
+  wide.addEventListener("change", syncToc);
+  tocDetails?.addEventListener("toggle", () => {
+    if (wide.matches && !tocDetails.open) tocDetails.open = true;
+  });
+
+  if (links.size) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute("aria-current"));
+          links.get(e.target.id)?.setAttribute("aria-current", "true");
+        }
+      },
+      { rootMargin: "0px 0px -70% 0px" },
+    );
+    links.forEach((_, id) => {
+      const h = document.getElementById(id);
+      if (h) io.observe(h);
+    });
+  }
+</script>

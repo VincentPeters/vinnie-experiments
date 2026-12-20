@@ -4,8 +4,9 @@
 interface Props {
   who: "A" | "B";
   n?: number;
+  label?: string; // shown instead of A/B, e.g. a PR thread author
 }
-const { who, n } = Astro.props;
+const { who, n, label } = Astro.props;
 // Render the slot once; the same HTML drives the checks and the output.
 const html = ((Astro.slots.has("default") && (await Astro.slots.render("default"))) || "").trim();
 // An empty turn (the model produced no output) is a <Turn> with no children.
@@ -17,7 +18,7 @@ const emojiOnly = !empty && /^[\p{Extended_Pictographic}\u200d\ufe0f\s]+$/u.test
 
 <li class:list={["turn", `turn-${who.toLowerCase()}`, { "turn-emoji": emojiOnly, "turn-empty": empty }]}>
   <span class="turn-meta">
-    <span class="turn-who">{who}</span>{n !== undefined && <span class="turn-n">t{n}</span>}
+    <span class="turn-who">{label ?? who}</span>{n !== undefined && <span class="turn-n">t{n}</span>}
   </span>
   {empty ? <div class="turn-bubble">empty turn</div> : <div class="turn-bubble" set:html={html} />}
 </li>

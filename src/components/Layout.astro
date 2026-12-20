@@ -113,15 +113,17 @@ const [wordA, wordB] = SITE.title.split("-");
       (() => {
         const brand = document.querySelector(".site-header-brand");
         if (!brand) return;
+        const nav = document.querySelector(".site-header-nav");
         const set = () => {
-          document.documentElement.style.setProperty(
-            "--site-header-brand-h",
-            brand.offsetHeight + "px"
-          );
+          const root = document.documentElement.style;
+          root.setProperty("--site-header-brand-h", brand.offsetHeight + "px");
+          if (nav) root.setProperty("--site-header-nav-h", nav.offsetHeight + "px");
         };
         set();
         if ("ResizeObserver" in window) {
-          new ResizeObserver(set).observe(brand);
+          const ro = new ResizeObserver(set);
+          ro.observe(brand);
+          if (nav) ro.observe(nav);
         }
       })();
     </script>
