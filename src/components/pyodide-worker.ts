@@ -14,7 +14,7 @@ let installedPackages = new Set<string>();
 
 // Pyodide is served from jsdelivr's CDN. Bump the version segment when
 // upgrading the pyodide npm dep so the runtime and wheels stay in sync.
-const pyodideIndexURL = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+const pyodideIndexURL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 
 async function init(packages: string[]): Promise<void> {
   if (!pyodide) {

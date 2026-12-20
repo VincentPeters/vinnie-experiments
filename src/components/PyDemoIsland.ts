@@ -52,6 +52,7 @@ let plotlyPromise: Promise<typeof window.Plotly> | null = null;
 async function ensurePlotly(): Promise<NonNullable<typeof window.Plotly>> {
   if (window.Plotly) return window.Plotly;
   if (!plotlyPromise) {
+    // @ts-expect-error plotly.js-basic-dist-min ships no type declarations
     plotlyPromise = import("plotly.js-basic-dist-min").then((mod) => {
       const Plotly = (mod as any).default ?? mod;
       window.Plotly = Plotly;

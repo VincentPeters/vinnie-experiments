@@ -11,7 +11,7 @@ test.describe("PyDemo on /demo-test", () => {
     await button.click();
     await expect(status1).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
 
-    await expect(page.locator(".pydemo").first().locator("[data-pydemo-out] div")).toBeVisible();
+    await expect(page.locator(".pydemo").first().locator("[data-pydemo-out] > div").first()).toBeVisible();
 
     const slider = page.locator(".pydemo").first().locator('input[name="noise"]');
     await slider.fill("0.5");
@@ -23,6 +23,7 @@ test.describe("PyDemo on /demo-test", () => {
     await page.goto("/demo-test/");
     const errorDemo = page.locator(".pydemo").nth(2);
     const status = errorDemo.locator("[data-pydemo-status]");
+    await errorDemo.scrollIntoViewIfNeeded();
     await expect(status).toHaveAttribute("data-state", "ready", { timeout: 60_000 });
     await errorDemo.locator("[data-pydemo-run]").click();
     const out = errorDemo.locator("[data-pydemo-out] pre");
