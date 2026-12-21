@@ -4,7 +4,7 @@
 // (private) VincentPeters/generated-backgrounds repo — pixel generators only,
 // since those need no canvas. The seed is the slug (or slug:n from og:pick), so
 // a post's image never changes unless its seed does.
-import sharp from "sharp";
+import sharp, { type OverlayOptions } from "sharp";
 import { resolve } from "node:path";
 // gb/ is vendored verbatim from VincentPeters/generated-backgrounds (the pixel
 // generators only). Fix bugs there first, then copy the files over.
@@ -95,7 +95,7 @@ const setTitle = (title: string, size: number, width: number) =>
  * smallest width that keeps the same line count, so the lines come out even
  * (no one-word last line). Placed flush left in the margin, centred vertically.
  */
-async function titleLayer(title: string): Promise<sharp.OverlayOptions> {
+async function titleLayer(title: string): Promise<OverlayOptions> {
   // Line count from rendered height: one line of "Hg", plus one step per extra line.
   let size = 66;
   let lines = 0;
@@ -129,7 +129,7 @@ const KEYLINE = Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${ART_W}" height="${ART_H}"><rect x="0.5" y="0.5" width="${ART_W - 1}" height="${ART_H - 1}" fill="none" stroke="${INK}" stroke-opacity="0.22"/></svg>`,
 );
 
-const frame = (art: Buffer, titleImg: sharp.OverlayOptions) =>
+const frame = (art: Buffer, titleImg: OverlayOptions) =>
   sharp({ create: { width: W, height: H, channels: 3, background: PAPER } }).composite([
     { input: art, raw: { width: ART_W, height: ART_H, channels: 3 }, left: MAT, top: MAT },
     { input: KEYLINE, left: MAT, top: MAT },
