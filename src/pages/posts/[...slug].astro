@@ -2,8 +2,11 @@
 // src/pages/posts/[...slug].astro
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import Layout from "../../components/Layout.astro";
+import { SITE } from "../../lib/site";
 import { isProduction } from "../../lib/build-context";
 import { BUCKET_LABELS, FORMAT_TAGS } from "../../content.config";
+import { existsSync } from "node:fs";
+import { ART_W, ART_H } from "../../lib/og/render";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts", ({ data }) => {
@@ -45,11 +48,37 @@ const wordCount = post.body ? post.body.trim().split(/\s+/).length : 0;
 const readingMin = Math.max(1, Math.ceil(wordCount / 220));
 
 const bucketLabel = BUCKET_LABELS[post.data.bucket];
+// Frontmatter ogImage wins; otherwise the generated card from /og/[slug].png.
+const ogImage = new URL(
+  post.data.ogImage?.src ?? `/og/${post.data.slug ?? post.id}.png`,
+  SITE.url,
+).href;
+// Header art: the share image's art window without its title (the <h1> below is
+// the title). /headers/<slug>.webp is a pick's poster or a build-time still;
+// the looping video exists only for picked posts.
+const slug = post.data.slug ?? post.id;
+const headerStill = `/headers/${slug}.webp`;
+const headerVideo = existsSync(`public/headers/${slug}.webm`) ? `/headers/${slug}.webm` : null;
 ---
 
-<Layout title={post.data.title} description={post.data.description}>
+<Layout title={post.data.title} description={post.data.description} ogImage={ogImage}>
   <article class:list={[hasToc && "has-toc"]}>
     <header class="post-header">
+      <div class="post-print" aria-hidden="true">
+        <img src={headerStill} alt="" width={ART_W} height={ART_H} decoding="async" />
+        {
+          headerVideo && (
+            <video src={headerVideo} poster={headerStill} width={ART_W} height={ART_H} autoplay muted loop playsinline disablepictureinpicture />
+          )
+        }
+      </div>
+      {
+        headerVideo && (
+          <button class="print-toggle" type="button">
+            <span class="bracket">[</span> <span class="print-label">pause motion</span> <span class="bracket">]</span>
+          </button>
+        )
+      }
       <p class="post-apparatus">
         <span class="post-id">{postNumber}</span>
         <span class="sep">·</span>
@@ -127,6 +156,19 @@ const bucketLabel = BUCKET_LABELS[post.data.bucket];
 </Layout>
 
 <script>
+  // Header loop: a pause control (WCAG 2.2.2), and the still for reduced motion.
+  const printVideo = document.querySelector<HTMLVideoElement>(".post-print video");
+  const printToggle = document.querySelector<HTMLButtonElement>(".print-toggle");
+  if (printVideo && printToggle) {
+    const label = printToggle.querySelector(".print-label")!;
+    const setPaused = (paused: boolean) => {
+      paused ? printVideo.pause() : printVideo.play().catch(() => {});
+      label.textContent = paused ? "play motion" : "pause motion";
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) setPaused(true);
+    printToggle.addEventListener("click", () => setPaused(!printVideo.paused));
+  }
+
   // Mark the sidebar link of the section being read.
   const links = new Map(
     [...document.querySelectorAll<HTMLAnchorElement>(".post-toc a")].map((a) => [

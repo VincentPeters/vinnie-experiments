@@ -49,6 +49,8 @@ const posts = defineCollection({
       bucket: z.enum(BUCKETS),
       description: z.string().min(1).max(280),
       ogImage: image().optional(),
+      // Seed of the picked share image (pnpm og:pick), to re-render it later.
+      ogSeed: z.string().optional(),
     }),
 });
 
