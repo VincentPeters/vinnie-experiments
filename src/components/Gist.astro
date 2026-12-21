@@ -1,6 +1,9 @@
 ---
-// Renders a GitHub gist at build time with the site's own code styling,
-// one collapsible block per file. No third-party script on the page.
+// Renders a GitHub gist with the site's own code styling, one collapsible
+// block per file. No third-party script on the page, and no network call at
+// build time either: it reads the snapshot that `pnpm gist:pull` commits.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { Code } from "astro:components";
 import {
   codeBlockMetaTransformer,
@@ -14,17 +17,13 @@ interface Props {
 }
 const { id, open } = Astro.props;
 
-// Unauthenticated calls share a 60/hour limit per IP, which GitHub's shared
-// runner IPs exhaust: send a token when the build has one (CI passes GITHUB_TOKEN).
-const token = process.env.GITHUB_TOKEN;
-const res = await fetch(`https://api.github.com/gists/${id}`, {
-  headers: {
-    Accept: "application/vnd.github+json",
-    ...(token && { Authorization: `Bearer ${token}` }),
-  },
-});
-if (!res.ok) throw new Error(`Gist ${id}: HTTP ${res.status}`);
-const gist = await res.json();
+if (!/^[0-9a-f]+$/.test(id)) throw new Error(`Gist: not a gist id: ${id}`);
+let gist;
+try {
+  gist = JSON.parse(readFileSync(resolve(`src/data/gists/${id}.json`), "utf8"));
+} catch {
+  throw new Error(`Gist ${id}: no snapshot. Run \`pnpm gist:pull ${id}\` and commit src/data/gists/${id}.json`);
+}
 
 const LANGS: Record<string, "yaml" | "markdown"> = { yml: "yaml", yaml: "yaml", md: "markdown" };
 const files = Object.values(gist.files as Record<string, { filename: string; content: string }>)

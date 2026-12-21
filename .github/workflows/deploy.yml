@@ -36,9 +36,6 @@ jobs:
         env:
           CF_PAGES_BRANCH: ${{ github.ref_name }}
           PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ secrets.PUBLIC_CF_WEB_ANALYTICS_TOKEN }}
-          # Gist.astro reads public gists at build time; authenticated calls
-          # avoid the shared-runner rate limit (HTTP 403).
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
