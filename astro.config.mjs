@@ -4,6 +4,7 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import remarkBreaks from "remark-breaks";
 import { unified } from "@astrojs/markdown-remark";
+import { spawn } from "node:child_process";
 
 import {
   codeBlockMetaTransformer,
@@ -34,6 +35,18 @@ export default defineConfig({
     },
   },
   integrations: [
+    // Dev only: the share-image dashboard (scripts/og-ui.mjs) runs beside the
+    // dev server on 127.0.0.1:4400. It is never part of the build.
+    {
+      name: "og-dashboard",
+      hooks: {
+        "astro:server:start": ({ logger }) => {
+          const ui = spawn(process.execPath, ["scripts/og-ui.mjs", "--no-open"], { stdio: "inherit" });
+          ui.on("error", (err) => logger.warn(`og dashboard did not start: ${err.message}`));
+          process.on("exit", () => ui.kill());
+        },
+      },
+    },
     mdx(),
     sitemap({
       filter: (page) => !page.includes("/demo-test"),
