@@ -40,7 +40,11 @@ async function posts() {
 const cache = new Map(); // "slug:n:title" → PNG
 async function option(post, n) {
   const key = `${post.slug}:${n}:${post.title}`;
-  if (!cache.has(key)) cache.set(key, renderShareImage(n === 1 ? post.slug : `${post.slug}:${n}`, post.title));
+  if (!cache.has(key)) {
+    const png = renderShareImage(n === 1 ? post.slug : `${post.slug}:${n}`, post.title);
+    png.catch(() => cache.delete(key)); // a failed render is retried on the next request
+    cache.set(key, png);
+  }
   return cache.get(key);
 }
 

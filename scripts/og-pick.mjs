@@ -79,27 +79,31 @@ if (pick) {
     console.error(`option must be 1-${COUNT}`);
     process.exit(1);
   }
+  // Render everything first and write only once it all succeeded, frontmatter
+  // last: a failed render must not leave the post pointing at a half-made pick.
   // Always render fresh: a cached option can predate a design or title change.
+  const png = await renderShareImage(seed(n), post.title);
+  const { webp, art } = await renderShareLoop(seed(n), post.title, (i, t) => process.stdout.write(`\rlooping ${i}/${t}`));
+  // Post-page header: the same art without the title (the page's <h1> is the title),
+  // as a small looping video plus its first frame as the poster.
+  const raw = { raw: { width: ART_W, height: ART_H, channels: 3 } };
+  const still = await sharp(art[0], raw).webp({ quality: 85 }).toBuffer();
+  const strip = await sharp(art[0], raw).extract({ left: STRIP_LEFT, top: 0, width: STRIP_W, height: ART_H }).webp({ quality: 85 }).toBuffer();
+
   const target = join(post.dir, "og.png");
-  await writeFile(target, await renderShareImage(seed(n), post.title));
-  const fm = post.src.match(/^---\r?\n([\s\S]*?)\r?\n---/)[1];
+  const loop = join(post.dir, "og.webp");
+  await writeFile(target, png);
+  await writeFile(loop, webp);
+  await mkdir(HEADERS, { recursive: true });
+  await writeFile(join(HEADERS, `${slug}.webp`), still);
+  await writeFile(join(HEADERS, `${slug}-sm.webp`), strip);
   // Record the seed beside the image, so the pick can be re-rendered after a title or design change.
+  const fm = post.src.match(/^---\r?\n([\s\S]*?)\r?\n---/)[1];
   const set = (src, key, value) =>
     new RegExp(`^${key}:`, "m").test(src) ? src.replace(new RegExp(`^${key}:.*$`, "m"), () => `${key}: ${value}`) : `${src.trimEnd()}\n${key}: ${value}`;
   const nextFm = set(set(fm, "ogImage", "./og.png"), "ogSeed", `"${seed(n)}"`);
   await writeFile(post.file, post.src.replace(fm, () => nextFm));
-  console.log(`saved option ${n} → ${target}`);
-  const loop = join(post.dir, "og.webp");
-  const { webp, art } = await renderShareLoop(seed(n), post.title, (i, t) => process.stdout.write(`\rlooping ${i}/${t}`));
-  await writeFile(loop, webp);
-  console.log(`\nsaved loop → ${loop}`);
-
-  // Post-page header: the same art without the title (the page's <h1> is the title),
-  // as a small looping video plus its first frame as the poster.
-  await mkdir(HEADERS, { recursive: true });
-  const raw = { raw: { width: ART_W, height: ART_H, channels: 3 } };
-  await writeFile(join(HEADERS, `${slug}.webp`), await sharp(art[0], raw).webp({ quality: 85 }).toBuffer());
-  await writeFile(join(HEADERS, `${slug}-sm.webp`), await sharp(art[0], raw).extract({ left: STRIP_LEFT, top: 0, width: STRIP_W, height: ART_H }).webp({ quality: 85 }).toBuffer());
+  console.log(`\nsaved option ${n} → ${target}, loop → ${loop}`);
   const video = join(HEADERS, `${slug}.webm`);
   const small = join(HEADERS, `${slug}-sm.webm`);
   try {

@@ -12,6 +12,8 @@ export default defineConfig({
     command: "pnpm astro dev",
     url: "http://localhost:4321",
     reuseExistingServer: !process.env.CI,
+    // No share-image dashboard beside the test server.
+    env: { OG_DASHBOARD: "0" },
     timeout: 120_000,
   },
 });
