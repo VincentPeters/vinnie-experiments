@@ -62,8 +62,16 @@ async function run(code: string, inputs: Record<string, unknown>): Promise<Outpu
   return outs;
 }
 
-self.addEventListener("message", async (ev: MessageEvent<Msg>) => {
-  const msg = ev.data;
+// One message at a time: init awaits the pyodide download and package loads,
+// so two demos booting together would otherwise both load a runtime, and a
+// run could land on an instance whose stdlib helpers are not defined yet.
+let queue: Promise<void> = Promise.resolve();
+self.addEventListener("message", (ev: MessageEvent<Msg>) => {
+  // handle() catches its own errors; this guards the chain if replying itself throws.
+  queue = queue.then(() => handle(ev.data)).catch((e) => console.error("pyodide worker", e));
+});
+
+async function handle(msg: Msg): Promise<void> {
   try {
     if (msg.type === "init") {
       await init(msg.packages);
@@ -84,4 +92,4 @@ self.addEventListener("message", async (ev: MessageEvent<Msg>) => {
       stack: err?.stack ?? null,
     });
   }
-});
+}
