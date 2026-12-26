@@ -115,6 +115,8 @@ if (pick) {
     await encodeVideo(art, small, ["-vf", `crop=${STRIP_W}:${ART_H}:${STRIP_LEFT}:0`, "-crf", "42"]); // loads on hover only
     console.log(`saved header → ${video}, listing loop → ${small}`);
   } catch (err) {
+    // ffmpeg creates its output on start: a mid-encode failure leaves a partial file.
+    await Promise.all([rm(video, { force: true }), rm(small, { force: true })]);
     console.warn(`header video skipped (${err.message}); the page falls back to the still poster`);
   }
 } else {
