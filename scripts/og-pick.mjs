@@ -13,7 +13,7 @@
 // Option 1 is the image the post gets when nothing is picked (seed = slug).
 // Re-running a pick with another number replaces the earlier one; the grid marks
 // the current pick, so going back is the same command with the old number.
-import { readdir, readFile, writeFile, mkdir } from "node:fs/promises";
+import { readdir, readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { execFile, spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -106,6 +106,9 @@ if (pick) {
   console.log(`\nsaved option ${n} → ${target}, loop → ${loop}`);
   const video = join(HEADERS, `${slug}.webm`);
   const small = join(HEADERS, `${slug}-sm.webm`);
+  // Drop the previous pick's videos first: if encoding fails, the page falls
+  // back to the new still poster instead of playing the old art.
+  await Promise.all([rm(video, { force: true }), rm(small, { force: true })]);
   try {
     await encodeVideo(art, video);
     // Homepage ribbon segment: a full-resolution portrait slice of the same loop.
