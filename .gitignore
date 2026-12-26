@@ -17,3 +17,10 @@ test-results/
 .claude/settings.json
 .claude/settings.local.json
 .superpowers/
+
+# Share-image options from `pnpm og:pick`
+.og-options/
+
+# Animated share loops from `pnpm og:pick`: for posting as media, never served.
+# Re-render any time from the post's ogSeed.
+src/content/posts/*/og.webp

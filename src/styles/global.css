@@ -858,7 +858,9 @@ td.numeric {
 
 .post-row {
   display: grid;
-  grid-template-columns: max-content max-content 1fr;
+  grid-template-columns: 2rem max-content max-content 1fr;
+  grid-template-rows: auto auto;
+  row-gap: var(--s-1);
   column-gap: var(--s-3);
   align-items: baseline;
   padding: var(--s-2) 0;
@@ -918,6 +920,59 @@ td.numeric {
   color: var(--ink-muted);
   margin-block-start: var(--s-1);
   max-width: 60ch;
+}
+
+/* Year ribbon: the left gutter is one contact strip down the year, each
+   row's segment printed in that post's header art. Segments run the full row
+   height (cancelling the row padding) and meet at the row's hairline. */
+/* The global li + li gap would open bare paper between segments. */
+.post-list > li + li {
+  margin-block-start: 0;
+}
+.post-row .row-rib {
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  margin-block: calc(var(--s-2) * -1);
+  display: grid;
+  overflow: hidden;
+}
+.post-row .row-rib > * {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Narrow: date and bucket on one line, title and dek under them, so the
+   text gets the width and segments stay a strip rather than slivers. */
+.post-row .row-title {
+  grid-column: 2 / -1;
+  grid-row: 2;
+}
+/* Desktop: title and dek sit straight against their segment; date and
+   bucket move to the row's far end as its index. */
+@media (min-width: 720px) {
+  .post-row {
+    grid-template-columns: 3.5rem 1fr max-content max-content;
+    grid-template-rows: auto;
+    padding-inline-end: var(--s-2);
+  }
+  .post-row .row-rib {
+    grid-row: 1;
+  }
+  .post-row .row-title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .post-row .row-date {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .post-row .row-bucket {
+    grid-column: 4;
+    grid-row: 1;
+    min-width: 0;
+  }
 }
 
 .post-row:hover,
@@ -1019,6 +1074,45 @@ td.numeric {
 
 .post-header {
   margin-block-end: var(--s-5);
+}
+
+/* Header print: the share image's art window, with the page itself as the mat
+   and the <h1> below as the title in its margin. Video stacks on the still,
+   so the still shows while it loads and stays for reduced motion. */
+.post-print {
+  display: grid;
+  margin: 0 0 var(--s-4);
+  aspect-ratio: 1144 / 404;
+  outline: 1px solid color-mix(in oklch, var(--ink) 22%, transparent);
+  outline-offset: -1px;
+  overflow: hidden;
+}
+.post-print > * {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.print-toggle {
+  display: block;
+  margin: calc(var(--s-4) * -1 + var(--s-2)) 0 var(--s-4) auto;
+  background: none;
+  border: none;
+  padding: 0.15rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.print-toggle .bracket {
+  color: var(--ink-faint);
+}
+.print-toggle:hover,
+.print-toggle:focus-visible {
+  color: var(--signal-deep);
 }
 
 .post-apparatus {

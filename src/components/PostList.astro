@@ -2,6 +2,8 @@
 // src/components/PostList.astro
 import { getCollection, type CollectionEntry } from "astro:content";
 import { isProduction } from "../lib/build-context";
+import { existsSync } from "node:fs";
+import { ART_H, STRIP_W } from "../lib/og/render";
 
 type Post = CollectionEntry<"posts">;
 
@@ -25,6 +27,10 @@ const fmt = (d: Date) =>
   `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const slugFor = (post: Post) => post.data.slug ?? post.id;
+// Ribbon segment: a portrait slice of the post's header art, at full resolution. The still always exists
+// (a pick writes it, the build renders it otherwise); the loop only for picks.
+const loopFor = (post: Post) =>
+  existsSync(`public/headers/${slugFor(post)}-sm.webm`) ? `/headers/${slugFor(post)}-sm.webm` : null;
 ---
 
 <section aria-label="post listing" data-listing>
@@ -44,6 +50,12 @@ const slugFor = (post: Post) => post.data.slug ?? post.id;
         <ol class="post-list">
           {posts.map((post) => (
             <li class="post-row" data-bucket={post.data.bucket}>
+              <a class="row-rib" href={`/posts/${slugFor(post)}/`} tabindex="-1" aria-hidden="true">
+                <img src={`/headers/${slugFor(post)}-sm.webp`} alt="" width={STRIP_W} height={ART_H} loading="lazy" decoding="async" />
+                {loopFor(post) && (
+                  <video src={loopFor(post)} poster={`/headers/${slugFor(post)}-sm.webp`} width={STRIP_W} height={ART_H} preload="none" muted loop playsinline disablepictureinpicture />
+                )}
+              </a>
               <span class="row-date">{fmt(post.data.date)}</span>
               <span
                 class={`row-bucket ${post.data.bucket === "meta" ? "bucket-meta" : ""}`}
@@ -67,3 +79,19 @@ const slugFor = (post: Post) => post.data.slug ?? post.id;
     no entries in this bucket yet.
   </p>
 </section>
+
+<script>
+  // A ribbon segment loops only while its row is pointed at or focused; the
+  // rest of the ribbon stays still. Reduced motion keeps every segment still.
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const row of document.querySelectorAll<HTMLElement>(".post-row")) {
+    const loop = row.querySelector<HTMLVideoElement>(".row-rib video");
+    if (!loop) continue;
+    const play = () => !reduce.matches && loop.play().catch(() => {});
+    const stop = () => loop.pause();
+    row.addEventListener("pointerenter", play);
+    row.addEventListener("pointerleave", stop);
+    row.addEventListener("focusin", play);
+    row.addEventListener("focusout", stop);
+  }
+</script>

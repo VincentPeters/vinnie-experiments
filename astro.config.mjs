@@ -4,12 +4,18 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import remarkBreaks from "remark-breaks";
 import { unified } from "@astrojs/markdown-remark";
+import { spawn } from "node:child_process";
 
 import {
   codeBlockMetaTransformer,
   shikiSyntaxLight,
   shikiSyntaxDark,
 } from "./src/lib/shiki.mjs";
+
+// The share-image dashboard child, while a dev server runs (see og-dashboard below).
+let ogDashboard = null;
+// A dev server that exits without a clean shutdown still takes the dashboard with it.
+process.on("exit", () => ogDashboard?.kill());
 
 export default defineConfig({
   site: "https://blog.vinnie.studio",
@@ -34,6 +40,26 @@ export default defineConfig({
     },
   },
   integrations: [
+    // Dev only: the share-image dashboard (scripts/og-ui.mjs) runs beside the
+    // dev server on 127.0.0.1:4400. It is never part of the build. Off in CI and
+    // with OG_DASHBOARD=0 (the Playwright dev server sets that).
+    {
+      name: "og-dashboard",
+      hooks: {
+        "astro:server:start": ({ logger }) => {
+          if (process.env.CI || process.env.OG_DASHBOARD === "0") return;
+          const ui = spawn(process.execPath, ["scripts/og-ui.mjs", "--no-open"], { stdio: "inherit" });
+          ui.on("error", (err) => logger.warn(`og dashboard did not start: ${err.message}`));
+          ogDashboard = ui;
+        },
+        // Also runs when Astro restarts the dev server after a config change,
+        // so the dashboard never keeps serving stale code.
+        "astro:server:done": () => {
+          ogDashboard?.kill();
+          ogDashboard = null;
+        },
+      },
+    },
     mdx(),
     sitemap({
       filter: (page) => !page.includes("/demo-test"),
